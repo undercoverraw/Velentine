@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Supriya ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #ffebee;
+            overflow: hidden;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* --- ENVELOPE STYLES (Mobile Default) --- */
+        .envelope-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.5s;
+        }
+        
+        .envelope-container:hover { transform: scale(1.02); }
+
+        .envelope {
+            width: 300px;
+            height: 200px;
+            background-color: #d32f2f;
+            position: relative;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 5;
+        }
+
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent; /* Half of width */
+            border-right: 150px solid transparent;
+            border-top: 110px solid #b71c1c;
+            transform-origin: top;
+            transition: transform 0.6s ease-in-out, z-index 0.2s;
+            z-index: 7;
+            border-radius: 10px;
+        }
+
+        .pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 100px solid #e53935;
+            z-index: 6;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .letter {
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            width: 280px;
+            height: 300px; /* Taller to fit content */
+            background: white;
+            border-radius: 10px;
+            transition: transform 1s ease-in-out, z-index 0.2s;
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            box-sizing: border-box;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+            overflow: hidden; 
+        }
+
+        /* --- PC / LAPTOP ADJUSTMENTS --- */
+        @media (min-width: 768px) {
+            .envelope { width: 400px; height: 260px; }
+            .flap { border-left: 200px solid transparent; border-right: 200px solid transparent; border-top: 140px solid #b71c1c; }
+            .pocket { border-left: 200px solid transparent; border-right: 200px solid transparent; border-bottom: 130px solid #e53935; }
+            .letter { width: 380px; height: 400px; left: 10px; }
+            .envelope-container.open .letter { transform: translateY(-200px); }
+        }
+
+        /* --- CONTENT STYLES --- */
+        .bubu-gif { width: 35%; height: auto; margin-bottom: 5px; }
+        
+        .user-photo {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #ff80ab;
+            margin-bottom: 5px;
+        }
+        
+        .letter h2 {
+            font-size: 22px;
+            color: #d32f2f;
+            margin: 5px 0;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .open-msg {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-family: 'Pacifico', cursive;
+            font-size: 22px;
+            z-index: 8;
+            pointer-events: none;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            width: 100%; text-align: center;
+        }
+
+        /* --- ANIMATIONS --- */
+        .envelope-container.open .flap { transform: rotateX(180deg); z-index: 1; }
+        
+        /* Mobile Slide Up */
+        .envelope-container.open .letter { 
+            transform: translateY(-160px); 
+            z-index: 10; 
+            height: auto; 
+            min-height: 400px; 
+            overflow: visible; 
+        }
+
+        /* PC Slide Up Override is in Media Query above */
+
+        .envelope-container.open .pocket,
+        .envelope-container.open .envelope {
+            opacity: 0;
+            transition: opacity 1s ease 0.5s;
+        }
+
+        .hidden-content { display: none; width: 100%; text-align: center; }
+
+        .buttons {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            position: relative;
+            height: 40px;
+        }
+
+        button {
+            font-family: 'Pacifico', cursive;
+            padding: 8px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn { background-color: #4caf50; color: white; z-index: 20; }
+        #noBtn { background-color: #ef5350; color: white; position: absolute; transition: 0.1s ease; }
+
+        /* --- FINAL SCREEN --- */
+        #final-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff0f3;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        
+        .final-gif { width: 150px; margin-bottom: 10px; border-radius: 10px; }
+        
+        /* Music Button */
+        .music-btn {
+            position: fixed;
+            top: 15px; right: 15px;
+            background: white; border: 2px solid #ff4081;
+            padding: 6px 14px; border-radius: 20px;
+            color: #ff4081; font-family: sans-serif; font-size: 12px;
+            z-index: 200; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <button class="music-btn" onclick="playMusic()">🎵 Play Music</button>
+    <div id="player"></div>
+
+    <div class="envelope-container" onclick="openEnvelope()">
+        <div class="envelope"></div>
+        <div class="flap"></div>
+        <div class="pocket"></div>
+        <div class="open-msg">Tap to Open for Supriya 💌</div>
+
+        <div class="letter">
+            <img class="bubu-gif" src="https://media1.tenor.com/m/t1k87XQk1B0AAAAC/bubu-dudu-rose.gif" alt="Bubu giving rose">
+            
+            <img class="user-photo" src="https://i.postimg.cc/HxcNbRPg/IMG-20260129-WA0025.jpg" alt="Us">
+            
+            <h2>Dearest Supriya 🌹</h2>
+            
+            <div id="content" class="hidden-content">
+                <p style="font-size: 16px; color: #444; margin: 5px 0;">
+                    I know I am not perfect...<br>
+                    But I love you like anything! ❤️
+                </p>
+                
+                <h3 style="color: #c2185b; font-size: 20px; margin: 10px 0;">Will you be my Valentine?</h3>
+                
+                <div class="buttons">
+                    <button id="yesBtn" onclick="acceptLove()">YES! 💖</button>
+                    <button id="noBtn" onmouseover="moveButton()" ontouchstart="moveButton()">No 💔</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <img class="final-gif" src="https://media1.tenor.com/m/Z6mH1Jd5Sp0AAAAC/bubu-dudu-kiss.gif" alt="Kiss">
+        
+        <img class="user-photo" style="width: 150px; height: 150px; border: 4px solid #fff;" src="https://i.postimg.cc/HxcNbRPg/IMG-20260129-WA0025.jpg">
+        
+        <h1 style="font-size: 32px; color: #c2185b; margin: 10px 0;">YAY! I Love You! 💍</h1>
+        
+        <p style="font-size: 18px; color: #555; max-width: 90%;">
+            Baby, please forgive me for my behavior... jo mai krta hu, jaise message na krna.<br>
+            <b>You are my world.</b><br>
+            ✨ Since 09 June 2025 ✨
+        </p>
+    </div>
+
+    <script>
+        // --- MUSIC SETUP ---
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0', width: '0',
+                videoId: 'KdR7mSLKyyE', 
+                playerVars: { 'playsinline': 1, 'controls': 0 }
+            });
+        }
+        function playMusic() {
+            if(player && player.playVideo) {
+                player.playVideo();
+                document.querySelector('.music-btn').innerText = "🎶 Playing...";
+            }
+        }
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        // --- ENVELOPE LOGIC ---
+        function openEnvelope() {
+            const container = document.querySelector('.envelope-container');
+            const content = document.getElementById('content');
+            const msg = document.querySelector('.open-msg');
+            
+            if (!container.classList.contains('open')) {
+                container.classList.add('open');
+                msg.style.display = 'none'; 
+                playMusic();
+                
+                setTimeout(() => {
+                    content.style.display = 'block';
+                }, 600);
+            }
+        }
+
+        // --- BUTTON MOVING LOGIC (Universal) ---
+        function moveButton() {
+            const noBtn = document.getElementById('noBtn');
+            const letter = document.querySelector('.letter'); 
+            
+            // Calculate boundaries based on current screen size
+            const maxX = letter.clientWidth - noBtn.offsetWidth - 20;
+            const maxY = letter.clientHeight - noBtn.offsetHeight - 20;
+            
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        // --- ACCEPT LOVE LOGIC ---
+        function acceptLove() {
+            document.querySelector('.envelope-container').style.display = 'none';
+            document.getElementById('final-screen').style.display = 'flex';
+            startHearts();
+        }
+
+        // --- FLOATING HEARTS ---
+        function startHearts() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.style.position = 'fixed';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.bottom = '0';
+                heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+                heart.style.transition = 'transform 3s ease-in, opacity 3s';
+                heart.style.opacity = '1';
+                heart.style.zIndex = '1000';
+                document.body.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.style.transform = `translateY(-100vh)`;
+                    heart.style.opacity = '0';
+                }, 100);
+                
+                setTimeout(() => { heart.remove(); }, 3000);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
